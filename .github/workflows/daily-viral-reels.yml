@@ -1,1 +1,52 @@
+name: Daily Viral Reels Auto-Poster
 
+on:
+  schedule:
+    - cron: '30 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install FFmpeg and dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install edge-tts numpy pillow
+
+      - name: Generate daily viral Reel from Google Trends India
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 daily_viral_reels_bot.py
+
+      - name: Host MP4 publicly on GitHub repo
+        run: |
+          git config user.name "viral-reels-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -f out_reel.mp4 latest_caption.txt
+          git commit -m "Daily viral reel $(date -u +%F)" || true
+          git push origin HEAD:main
+
+      - name: Publish Reel to Instagram (Meta Graph API)
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_VIDEO_URL: "https://raw.githubusercontent.com/${{ github.repository }}/main/out_reel.mp4"
+        run: |
+          python3 - << 'EOF'
+          import os, daily_viral_reels_bot
+          with open("latest_caption.txt", encoding="utf-8") as f:
+              caption = f.read().strip()
+          daily_viral_reels_bot.publish_instagram_reel(os.environ["IG_VIDEO_URL"], caption)
+          EOF
