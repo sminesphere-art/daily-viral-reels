@@ -47,8 +47,12 @@ jobs:
           IG_VIDEO_URL: "https://raw.githubusercontent.com/${{ github.repository }}/main/out_reel.mp4"
         run: |
           python3 - << 'EOF'
-          import os, daily_viral_reels_bot
+          import os, urllib.error, daily_viral_reels_bot
           with open("latest_caption.txt", encoding="utf-8") as f:
               caption = f.read().strip()
-          daily_viral_reels_bot.publish_instagram_reel(os.environ["IG_VIDEO_URL"], caption)
+          try:
+              daily_viral_reels_bot.publish_instagram_reel(os.environ["IG_VIDEO_URL"], caption)
+          except urllib.error.HTTPError as e:
+              print("META API ERROR:", e.code, e.read().decode(errors="ignore"))
+              raise
           EOF
