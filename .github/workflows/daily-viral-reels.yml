@@ -28,7 +28,9 @@ jobs:
       - name: Generate daily viral Reel from Google Trends India
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python3 daily_viral_reels_bot.py
+        run: |
+          python3 -c 'p="daily_viral_reels_bot.py"; s=open(p,encoding="utf-8").read().replace("\u00a0"," "); open(p,"w",encoding="utf-8").write(s)'
+          python3 daily_viral_reels_bot.py
 
       - name: Host MP4 publicly on GitHub repo
         run: |
