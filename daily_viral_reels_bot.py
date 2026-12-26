@@ -368,4 +368,3 @@ if __name__ == "__main__":
 
     with open("latest_caption.txt", "w", encoding="utf-8") as f:
         f.write(f"{ep['title']}\n\n{ep['hashtags']}")
-```
