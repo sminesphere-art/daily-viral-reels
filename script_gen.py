@@ -40,4 +40,6 @@ def generate_episode(fallback):
         return ep
     except Exception as e:
         print("Gemini failed, using old episode:", e)
+        if hasattr(e, "read"):
+            print(e.read().decode(errors="ignore"))        
         return fallback
