@@ -118,8 +118,16 @@ EPISODES = [
 
 
 async def make_voice(text, out_mp3):
-    communicate = edge_tts.Communicate(text=text, voice="hi-IN-MadhurNeural", rate="+15%", pitch="-3Hz")
-    await communicate.save(out_mp3)
+    for attempt in range(1, 5):
+        voice = "hi-IN-MadhurNeural" if attempt < 3 else "hi-IN-SwaraNeural"
+        try:
+            await edge_tts.Communicate(text=text, voice=voice, rate="+15%", pitch="+3Hz").save(out_mp3)
+            return
+        except Exception as e:
+            print(f"Voice try {attempt} failed: {e}")
+            if attempt == 4:
+                raise
+            await asyncio.sleep(10 * attempt)
 
 
 def get_wav_duration(path):
