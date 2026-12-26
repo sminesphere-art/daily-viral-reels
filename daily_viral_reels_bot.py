@@ -10,6 +10,7 @@ import urllib.request
 import wave
 
 import edge_tts
+from script_gen import generate_episode
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -117,7 +118,7 @@ EPISODES = [
 
 
 async def make_voice(text, out_mp3):
-    communicate = edge_tts.Communicate(text=text, voice="hi-IN-MadhurNeural", rate="+3%", pitch="-2Hz")
+    communicate = edge_tts.Communicate(text=text, voice="hi-IN-MadhurNeural", rate="+15%", pitch="-3Hz")
     await communicate.save(out_mp3)
 
 
@@ -411,7 +412,7 @@ def publish_instagram_reel(video_url, caption):
 if __name__ == "__main__":
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     slot = (now_utc.toordinal() * 2 + (1 if now_utc.hour >= 10 else 0)) % len(EPISODES)
-    ep = EPISODES[slot]
+    ep = generate_episode(EPISODES[slot])
     print(f"Generating workshop episode #{slot}: {ep['title']}")
 
     asyncio.run(make_voice(ep["speech"], VOICE_MP3))
